@@ -1,11 +1,8 @@
 #include "bras_simule.h"
 #include <cmath>
 
-// Limites provisoires, en radians. À REMPLACER par les valeurs de la doc Niryo.
-static const double LIMITE_MIN[6] = {-2.9, -1.8, -1.3, -2.0, -1.9, -2.5};
-static const double LIMITE_MAX[6] = { 2.9,  0.6,  1.5,  2.0,  1.9,  2.5};
-
-BrasSimule::BrasSimule(QObject *p_parent) : Bras(p_parent)
+BrasSimule::BrasSimule(QObject *p_parent)
+    : Bras(p_parent), m_limites(LimitesArticulaires::parDefautNed())
 {
     m_timer = new QTimer(this);
     m_timer->setInterval(50);                       // toutes les 50 ms
@@ -23,12 +20,13 @@ bool BrasSimule::deplacerAxes(const Axes &p_consigne)
         emit erreur("Arrêt d'urgence actif : mouvement refusé");
         return false;
     }
-    for (int i = 0; i < 6; ++i) {
-        if (p_consigne[i] < LIMITE_MIN[i] || p_consigne[i] > LIMITE_MAX[i]) {
-            emit erreur(QString("Axe %1 hors limites").arg(i + 1));
-            return false;
-        }
+
+    int axe = m_limites.premierAxeHorsLimites(p_consigne);
+    if (axe >= 0) {
+        emit erreur(QString("Axe %1 hors limites").arg(axe + 1));
+        return false;
     }
+
     m_consigne = p_consigne;
     return true;
 }

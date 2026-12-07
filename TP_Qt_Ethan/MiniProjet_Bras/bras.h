@@ -5,7 +5,7 @@
 #include <QString>
 #include <array>
 
-using Axes = std::array<double, 6>;   // les 6 angles, en radians
+#include "axes.h"  // les 6 angles, en radians
 
 class Bras : public QObject
 {

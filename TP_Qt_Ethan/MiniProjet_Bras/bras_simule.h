@@ -2,6 +2,7 @@
 #define BRAS_SIMULE_H
 
 #include "bras.h"
+#include "limites_articulaires.h"     // <-- AJOUT 1
 #include <QTimer>
 
 class BrasSimule : public Bras
@@ -21,8 +22,9 @@ private slots:
     void avancer();
 
 private:
-    Axes m_position{};     // position actuelle (tout à 0 au départ)
-    Axes m_consigne{};     // position à atteindre
+    LimitesArticulaires m_limites;    // <-- AJOUT 2
+    Axes m_position{};
+    Axes m_consigne{};
     bool m_urgence = false;
     QTimer *m_timer;
 };
